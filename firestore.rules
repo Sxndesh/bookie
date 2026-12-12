@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default-deny catch-all first.
+    // All Firestore reads and writes are strictly mediated by the Express server via Firebase Admin SDK.
+    // Direct browser client SDK access to every collection is disabled by design to prevent PII leaks,
+    // role escalation, shadow updates, or unauthenticated scraping.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+    }
+
+    match /uniqueIdentifiers/{identifierId} {
+      allow read, write: if false;
+    }
+
+    match /accounts/{accountId} {
+      allow read, write: if false;
+    }
+
+    match /userQuotas/{quotaId} {
+      allow read, write: if false;
+    }
+
+    match /grounds/{groundId} {
+      allow read, write: if false;
+      match /slots/{slotId} {
+        allow read, write: if false;
+      }
+    }
+
+    match /bookings/{bookingId} {
+      allow read, write: if false;
+    }
+
+    match /openMatches/{bookingId} {
+      allow read, write: if false;
+    }
+
+    match /payments/{gatewayPaymentId} {
+      allow read, write: if false;
+    }
+
+    match /waitlists/{waitlistId} {
+      allow read, write: if false;
+    }
+
+    match /groundIssues/{issueId} {
+      allow read, write: if false;
+    }
+
+    match /adminLogs/{logId} {
+      allow read, write: if false;
+    }
+
+    match /authSessions/{uid} {
+      allow read, write: if false;
+    }
+
+    match /authEvents/{eventId} {
+      allow read, write: if false;
+    }
+  }
+}

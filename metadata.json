@@ -1,0 +1,6 @@
+{
+  "name": "bookie",
+  "description": "Community Sports Ground & Facility Booking platform for local youth, aligned with UN SDGs 3 and 11.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

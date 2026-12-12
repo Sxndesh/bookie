@@ -1,0 +1,264 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered bookie user account with normalized 10-digit phone, lowercase email, language preference, role, and salted scrypt passwordHash (stripped from API responses).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "emailVerified": { "type": "boolean" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 15, "pattern": "^([6-9][0-9]{9})?$" },
+        "preferredLang": { "type": "string", "enum": ["en", "hi", "kn", "ta", "te", "ml", "mr", "bn", "gu", "pa", "or", "as", "ur"] },
+        "isProfileComplete": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["player", "admin"] },
+        "authProvider": { "type": "string", "enum": ["credentials", "google", "admin"] },
+        "passwordHash": { "type": "string", "maxLength": 256 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["uid", "fullName", "preferredLang", "isProfileComplete", "createdAt", "updatedAt"]
+    },
+    "UniqueIdentifier": {
+      "title": "UniqueIdentifier",
+      "description": "Atomic uniqueness lock document for normalized emails and 10-digit Indian phone numbers.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["email", "phone"] },
+        "value": { "type": "string", "maxLength": 160 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["type", "value", "uid", "createdAt"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Legacy credential lookup mirror synchronized with users collection.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 15 },
+        "passwordHash": { "type": "string", "maxLength": 256 },
+        "isAdmin": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["uid", "passwordHash"]
+    },
+    "UserQuota": {
+      "title": "UserQuota",
+      "description": "Daily fair-play free community ground hours used per user and IST date.",
+      "type": "object",
+      "properties": {
+        "hoursUsed": { "type": "number" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["hoursUsed", "updatedAt"]
+    },
+    "Ground": {
+      "title": "Ground",
+      "description": "Local sports ground or stadium venue with coordinates, pricing, sports, and live condition pulse.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 80 },
+        "area": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 300 },
+        "pricePerHour": { "type": "number" },
+        "isFreeCommunity": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "city", "area", "address", "pricePerHour", "isFreeCommunity", "isActive", "createdAt"]
+    },
+    "GroundSlot": {
+      "title": "GroundSlot",
+      "description": "Hourly IST bookable slot under a sports ground.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 32 },
+        "groundId": { "type": "string", "maxLength": 200 },
+        "dateIST": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "endTime": { "type": "string", "maxLength": 10 },
+        "hour": { "type": "number" },
+        "status": { "type": "string", "enum": ["available", "held", "booked", "maintenance"] },
+        "priority": { "type": "string", "enum": ["standard", "under18_free", "women_priority"] },
+        "waitlistCount": { "type": "number" }
+      },
+      "required": ["id", "groundId", "dateIST", "startTime", "endTime", "hour", "status"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Confirmed or cancelled ground slot booking with Cash-at-Ground status, Gate PIN, and signed QR payload.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "userPhone": { "type": "string", "maxLength": 20 },
+        "groundId": { "type": "string", "maxLength": 200 },
+        "groundName": { "type": "string", "maxLength": 160 },
+        "sport": { "type": "string", "enum": ["Cricket", "Badminton", "Football", "Basketball", "Volleyball"] },
+        "dateIST": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "status": { "type": "string", "enum": ["held", "confirmed", "cancelled", "checked_in", "refund_required"] },
+        "paymentStatus": { "type": "string", "enum": ["free", "cash_on_arrival", "pending", "paid", "sandbox_paid", "refund_required", "refunded"] },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "uid", "groundId", "sport", "dateIST", "status", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "OpenMatch": {
+      "title": "OpenMatch",
+      "description": "Public open community match projection derived from a booking.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 64 },
+        "groundId": { "type": "string", "maxLength": 200 },
+        "sport": { "type": "string", "maxLength": 40 },
+        "dateIST": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "status": { "type": "string", "enum": ["open", "full"] }
+      },
+      "required": ["bookingId", "groundId", "sport", "dateIST", "status"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Payment ledger record for cash-on-arrival or gateway payments.",
+      "type": "object",
+      "properties": {
+        "gatewayPaymentId": { "type": "string", "maxLength": 128 },
+        "bookingId": { "type": "string", "maxLength": 64 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "amountInPaise": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "status": { "type": "string", "maxLength": 40 },
+        "verifiedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["gatewayPaymentId", "bookingId", "uid", "amountInPaise", "currency", "status", "verifiedAt"]
+    },
+    "Waitlist": {
+      "title": "Waitlist",
+      "description": "Waitlist subscribers for a booked slot.",
+      "type": "object",
+      "properties": {
+        "groundId": { "type": "string", "maxLength": 200 },
+        "slotId": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["groundId", "slotId"]
+    },
+    "GroundIssue": {
+      "title": "GroundIssue",
+      "description": "User-submitted ground maintenance or safety report.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "groundId": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["lighting", "surface", "water", "safety", "other"] },
+        "description": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "uid", "groundId", "category", "description", "status", "createdAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Audit log entries for check-ins, refunds, and administrative operations.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "maxLength": 40 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "message": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["type", "actorUid", "message", "createdAt"]
+    },
+    "UserAuthSession": {
+      "title": "UserAuthSession",
+      "description": "Real-time user login/logout presence state for the Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "sessionStatus": { "type": "string", "enum": ["logged_in", "logged_out"] },
+        "loginCount": { "type": "number" }
+      },
+      "required": ["uid", "sessionStatus", "loginCount"]
+    },
+    "AuthActivityEvent": {
+      "title": "AuthActivityEvent",
+      "description": "Append-only login, register, logout, and admin login activity stream.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "enum": ["register", "login", "logout", "admin_login"] },
+        "timestampIST": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "uid", "action", "timestampIST"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Persistent user accounts and credentials (server-only via Admin SDK)."
+    },
+    "/uniqueIdentifiers/{identifierId}": {
+      "schema": { "$ref": "#/entities/UniqueIdentifier" },
+      "description": "Atomic unique email and phone locks (server-only via Admin SDK)."
+    },
+    "/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/Account" },
+      "description": "Legacy credential lookup mirror (server-only via Admin SDK)."
+    },
+    "/userQuotas/{quotaId}": {
+      "schema": { "$ref": "#/entities/UserQuota" },
+      "description": "Daily free community slot quota tracking per user and IST date."
+    },
+    "/grounds/{groundId}": {
+      "schema": { "$ref": "#/entities/Ground" },
+      "description": "Community sports grounds and discovered stadiums."
+    },
+    "/grounds/{groundId}/slots/{slotId}": {
+      "schema": { "$ref": "#/entities/GroundSlot" },
+      "description": "Rolling 7-day IST hourly slots for each ground."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "User slot bookings, Cash-at-Ground status, and Gate QR/PIN receipts."
+    },
+    "/openMatches/{bookingId}": {
+      "schema": { "$ref": "#/entities/OpenMatch" },
+      "description": "Open community matches open for local players to join."
+    },
+    "/payments/{gatewayPaymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment and Cash-on-Arrival settlement ledger."
+    },
+    "/waitlists/{waitlistId}": {
+      "schema": { "$ref": "#/entities/Waitlist" },
+      "description": "Waitlist queues per ground slot."
+    },
+    "/groundIssues/{issueId}": {
+      "schema": { "$ref": "#/entities/GroundIssue" },
+      "description": "Maintenance and safety issue reports."
+    },
+    "/adminLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Admin check-in and operational audit trail."
+    },
+    "/authSessions/{uid}": {
+      "schema": { "$ref": "#/entities/UserAuthSession" },
+      "description": "Real-time user login/logout presence for Admin Dashboard."
+    },
+    "/authEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AuthActivityEvent" },
+      "description": "Real-time authentication event feed for Admin Dashboard."
+    }
+  }
+}
